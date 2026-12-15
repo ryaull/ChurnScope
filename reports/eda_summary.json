@@ -1,0 +1,268 @@
+{
+  "churn_count": 1869,
+  "churn_rate": 0.2654,
+  "churn_rate_by": {
+    "Contract": {
+      "Month-to-month": {
+        "n": 3875,
+        "rate": 0.4271
+      },
+      "One year": {
+        "n": 1473,
+        "rate": 0.1127
+      },
+      "Two year": {
+        "n": 1695,
+        "rate": 0.0283
+      }
+    },
+    "Dependents": {
+      "No": {
+        "n": 4933,
+        "rate": 0.3128
+      },
+      "Yes": {
+        "n": 2110,
+        "rate": 0.1545
+      }
+    },
+    "InternetService": {
+      "DSL": {
+        "n": 2421,
+        "rate": 0.1896
+      },
+      "Fiber optic": {
+        "n": 3096,
+        "rate": 0.4189
+      },
+      "No": {
+        "n": 1526,
+        "rate": 0.074
+      }
+    },
+    "MultipleLines": {
+      "No": {
+        "n": 3390,
+        "rate": 0.2504
+      },
+      "No phone service": {
+        "n": 682,
+        "rate": 0.2493
+      },
+      "Yes": {
+        "n": 2971,
+        "rate": 0.2861
+      }
+    },
+    "OnlineSecurity": {
+      "No": {
+        "n": 3498,
+        "rate": 0.4177
+      },
+      "No internet service": {
+        "n": 1526,
+        "rate": 0.074
+      },
+      "Yes": {
+        "n": 2019,
+        "rate": 0.1461
+      }
+    },
+    "PaperlessBilling": {
+      "No": {
+        "n": 2872,
+        "rate": 0.1633
+      },
+      "Yes": {
+        "n": 4171,
+        "rate": 0.3357
+      }
+    },
+    "Partner": {
+      "No": {
+        "n": 3641,
+        "rate": 0.3296
+      },
+      "Yes": {
+        "n": 3402,
+        "rate": 0.1966
+      }
+    },
+    "PaymentMethod": {
+      "Bank transfer (automatic)": {
+        "n": 1544,
+        "rate": 0.1671
+      },
+      "Credit card (automatic)": {
+        "n": 1522,
+        "rate": 0.1524
+      },
+      "Electronic check": {
+        "n": 2365,
+        "rate": 0.4529
+      },
+      "Mailed check": {
+        "n": 1612,
+        "rate": 0.1911
+      }
+    },
+    "PhoneService": {
+      "No": {
+        "n": 682,
+        "rate": 0.2493
+      },
+      "Yes": {
+        "n": 6361,
+        "rate": 0.2671
+      }
+    },
+    "SeniorCitizen": {
+      "0": {
+        "n": 5901,
+        "rate": 0.2361
+      },
+      "1": {
+        "n": 1142,
+        "rate": 0.4168
+      }
+    },
+    "TechSupport": {
+      "No": {
+        "n": 3473,
+        "rate": 0.4164
+      },
+      "No internet service": {
+        "n": 1526,
+        "rate": 0.074
+      },
+      "Yes": {
+        "n": 2044,
+        "rate": 0.1517
+      }
+    },
+    "auto_payment": {
+      "No": {
+        "n": 3977,
+        "rate": 0.3467
+      },
+      "Yes": {
+        "n": 3066,
+        "rate": 0.1598
+      }
+    },
+    "gender": {
+      "Female": {
+        "n": 3488,
+        "rate": 0.2692
+      },
+      "Male": {
+        "n": 3555,
+        "rate": 0.2616
+      }
+    },
+    "has_internet": {
+      "No": {
+        "n": 1526,
+        "rate": 0.074
+      },
+      "Yes": {
+        "n": 5517,
+        "rate": 0.3183
+      }
+    },
+    "is_fiber": {
+      "No": {
+        "n": 3947,
+        "rate": 0.1449
+      },
+      "Yes": {
+        "n": 3096,
+        "rate": 0.4189
+      }
+    },
+    "is_month_to_month": {
+      "No": {
+        "n": 3168,
+        "rate": 0.0676
+      },
+      "Yes": {
+        "n": 3875,
+        "rate": 0.4271
+      }
+    },
+    "is_new_customer": {
+      "No": {
+        "n": 5562,
+        "rate": 0.1951
+      },
+      "Yes": {
+        "n": 1481,
+        "rate": 0.5294
+      }
+    },
+    "tenure_bucket": {
+      "0-6": {
+        "n": 1481,
+        "rate": 0.5294
+      },
+      "13-24": {
+        "n": 1024,
+        "rate": 0.2871
+      },
+      "25-48": {
+        "n": 1594,
+        "rate": 0.2039
+      },
+      "49+": {
+        "n": 2239,
+        "rate": 0.0951
+      },
+      "7-12": {
+        "n": 705,
+        "rate": 0.3589
+      }
+    }
+  },
+  "class_balance": {
+    "churn": 1869,
+    "stay": 5174
+  },
+  "columns": 31,
+  "numeric_correlation_with_churn": {
+    "MonthlyCharges": 0.1934,
+    "SeniorCitizen": 0.1509,
+    "TotalCharges": -0.1983,
+    "avg_monthly_spend": 0.1925,
+    "charge_delta": 0.0022,
+    "household_size": -0.1842,
+    "monthly_per_service": 0.3911,
+    "num_addon_services": -0.0877,
+    "tenure": -0.3522
+  },
+  "numeric_means_by_outcome": {
+    "churn": {
+      "MonthlyCharges": 74.4413,
+      "SeniorCitizen": 0.2547,
+      "TotalCharges": 1531.7961,
+      "avg_monthly_spend": 74.4332,
+      "charge_delta": 0.0082,
+      "household_size": 0.5324,
+      "monthly_per_service": 16.4796,
+      "num_addon_services": 1.7683,
+      "tenure": 17.9791
+    },
+    "stay": {
+      "MonthlyCharges": 61.2651,
+      "SeniorCitizen": 0.1287,
+      "TotalCharges": 2549.9114,
+      "avg_monthly_spend": 61.2697,
+      "charge_delta": -0.0046,
+      "household_size": 0.873,
+      "monthly_per_service": 12.8116,
+      "num_addon_services": 2.1353,
+      "tenure": 37.57
+    }
+  },
+  "rows": 7043,
+  "tenure_total_charges_correlation": 0.8262
+}

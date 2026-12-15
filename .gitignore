@@ -7,8 +7,11 @@ data/processed/*
 # Models and generated reports
 models/*
 !models/.gitkeep
+# EDA figures ARE tracked: reports/EDA.md references them, and they are
+# regenerated deterministically by `python -m churnscope.eda`.
 reports/figures/*
 !reports/figures/.gitkeep
+!reports/figures/*.png
 reports/metrics.json
 
 # Python

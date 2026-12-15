@@ -10,11 +10,11 @@ Built on the [IBM Telco Customer Churn][telco] dataset: 7,043 customers,
 
 ## Status
 
-Day 1 of 7. The data layer is in place; modelling, explainability, serving
-and the dashboard follow.
+Day 2 of 7. The data layer and feature engineering are in place; modelling,
+explainability, serving and the dashboard follow.
 
 - [x] **Day 1** — Repo scaffold, dataset acquisition and cleaning, tests, CI
-- [ ] **Day 2** — EDA and feature engineering (`src/churnscope/features.py`)
+- [x] **Day 2** — EDA ([`reports/EDA.md`](reports/EDA.md)) and feature engineering
 - [ ] **Day 3** — Model training: LogReg / RandomForest / XGBoost comparison
 - [ ] **Day 4** — SHAP explainability and `EXPLAINABILITY.md`
 - [ ] **Day 5** — FastAPI `/predict` endpoint with integration tests
@@ -23,6 +23,14 @@ and the dashboard follow.
 
 No model has been trained yet, so this README carries no performance
 numbers. Results will be added as they are actually measured.
+
+**Headline from the exploratory analysis** (full write-up in
+[`reports/EDA.md`](reports/EDA.md)): contract type dominates — month-to-month
+customers churn at 42.7% against 2.8% on a two-year contract — and the
+strongest *engineered* signal is `monthly_per_service` (r = +0.391 with churn),
+which beats tenure (−0.352). Customers who pay a lot and receive little are the
+ones who leave. Accuracy is a trap here: predicting "stays" for everyone scores
+73.5%.
 
 ## Quick start
 
@@ -34,6 +42,8 @@ pip install -e . && pip install -r requirements.txt
 
 python -m churnscope.data fetch    # download the raw CSV into data/raw/
 python -m churnscope.data clean    # write data/processed/telco_clean.csv
+python -m churnscope.eda           # figures + reports/eda_summary.json
+python -m churnscope.features      # churn rate per engineered flag
 pytest -q
 ```
 
@@ -43,11 +53,12 @@ pytest -q
 src/churnscope/
   config.py      paths, feature lists, dataset URL and checksum
   data.py        download, load, clean, synthetic fallback
+  features.py    engineered features + the sklearn preprocessor
+  eda.py         figures and reports/eda_summary.json
 data/raw/        downloaded CSV (git-ignored)
 data/processed/  cleaned CSV (git-ignored)
 tests/           offline tests + a 30-row fixture from the real data
-notebooks/       EDA (day 2)
-reports/         metrics and figures
+reports/         EDA.md, eda_summary.json, figures/
 models/          serialized models (git-ignored)
 ```
 
@@ -84,6 +95,38 @@ real customers.**
 ```bash
 python -m churnscope.data synthetic --rows 2000
 ```
+
+## Features
+
+`churnscope.features` turns the 19 cleaned columns into 30 model columns (65
+after one-hot encoding) and exposes the preprocessor every model shares.
+
+```python
+from churnscope import data, features
+
+frame = data.load_clean()
+X, y = features.build_feature_frame(frame)
+pre = features.build_preprocessor()        # unfitted, on purpose
+```
+
+Eleven engineered columns are added, each motivated by something measured in
+[`reports/EDA.md`](reports/EDA.md) rather than guessed:
+
+| feature | what it captures |
+|---|---|
+| `monthly_per_service` | charge per service actually received — the strongest numeric feature (r = +0.391) |
+| `tenure_bucket` | tenure's non-linear shape: 52.9% churn at 0–6 months, 9.5% at 49+ |
+| `avg_monthly_spend` | `TotalCharges / tenure`, falling back to `MonthlyCharges` for never-billed customers |
+| `charge_delta` | current charge vs historical average — **measured at r = +0.002, i.e. useless**; kept as a known-null control for day 4's SHAP output |
+| `num_addon_services` | count of genuine add-ons (`"No internet service"` is not a "No") |
+| `household_size` | `Partner + Dependents` |
+| `is_month_to_month`, `is_fiber`, `has_internet`, `auto_payment`, `is_new_customer` | binary flags isolating the segments with the widest churn gaps |
+
+`build_preprocessor()` returns an **unfitted** `ColumnTransformer` so it can be
+fitted inside each cross-validation fold — standardising on the full dataset
+before splitting would leak test-set statistics into training. Unseen
+categories encode to zeros rather than raising, so a new payment method at
+serving time degrades gracefully.
 
 ## Development
 
