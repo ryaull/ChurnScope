@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import logging
 import urllib.request
 from pathlib import Path
@@ -30,6 +31,25 @@ import pandas as pd
 from churnscope import config
 
 logger = logging.getLogger(__name__)
+
+# Synthetic frames are structurally identical to the real CSV by design, so
+# nothing in the data itself distinguishes them. A sidecar marker file written
+# next to the CSV carries that fact instead, and ``load_raw`` turns it into
+# ``frame.attrs["synthetic"]`` so every downstream report can label the run.
+# Without this, synthetic numbers would be indistinguishable from results
+# about real customers once they reach reports/metrics.json.
+SYNTHETIC_MARKER_SUFFIX = ".synthetic.json"
+
+
+def synthetic_marker_path(csv_path: Path) -> Path:
+    """Path of the marker that flags ``csv_path`` as synthetic."""
+    return Path(csv_path).with_suffix(Path(csv_path).suffix + SYNTHETIC_MARKER_SUFFIX)
+
+
+def is_synthetic_csv(csv_path: Path) -> bool:
+    """True when a synthetic marker sits beside ``csv_path``."""
+    return synthetic_marker_path(csv_path).exists()
+
 
 # Columns that use "No internet service" / "No phone service" as a third level.
 _NO_INTERNET = [
@@ -91,7 +111,10 @@ def load_raw(path: Path | None = None) -> pd.DataFrame:
             f"{path} not found — run `python -m churnscope.data fetch` first, "
             "or use make_synthetic() if the dataset is unreachable."
         )
-    return pd.read_csv(path, dtype=str)
+    frame = pd.read_csv(path, dtype=str)
+    frame.attrs["source_path"] = str(path)
+    frame.attrs["synthetic"] = is_synthetic_csv(path)
+    return frame
 
 
 def clean(raw: pd.DataFrame) -> pd.DataFrame:
@@ -142,7 +165,14 @@ def clean(raw: pd.DataFrame) -> pd.DataFrame:
         bad = df[config.NUMERIC_FEATURES].isna().sum()
         raise ValueError(f"numeric columns still contain NaN after cleaning:\n{bad}")
 
-    return df.reset_index(drop=True)
+    out = df.reset_index(drop=True)
+    # Carry provenance forward explicitly — pandas propagates ``attrs``
+    # through some operations and not others, and a silently dropped
+    # "synthetic" flag is exactly the failure this guards against.
+    out.attrs["synthetic"] = bool(raw.attrs.get("synthetic", False))
+    if "source_path" in raw.attrs:
+        out.attrs["source_path"] = raw.attrs["source_path"]
+    return out
 
 
 def load_clean(path: Path | None = None, cache: bool = True) -> pd.DataFrame:
@@ -168,6 +198,8 @@ def make_synthetic(n: int = 2000, seed: int = config.RANDOM_STATE) -> pd.DataFra
     about real customers.
     """
     rng = np.random.default_rng(seed)
+    # Tagged here as well as via the sidecar marker, so an in-memory frame
+    # that never touches disk is still labelled.
 
     contract = rng.choice(["Month-to-month", "One year", "Two year"], n, p=[0.55, 0.21, 0.24])
     internet = rng.choice(["DSL", "Fiber optic", "No"], n, p=[0.34, 0.44, 0.22])
@@ -232,7 +264,41 @@ def make_synthetic(n: int = 2000, seed: int = config.RANDOM_STATE) -> pd.DataFra
     # exactly as it arrives when the published CSV is read.
     frame["TotalCharges"] = frame["TotalCharges"].astype(object)
     frame.loc[frame["tenure"] == 0, "TotalCharges"] = " "
+    frame.attrs["synthetic"] = True
     return frame
+
+
+def save_synthetic(
+    path: Path,
+    n: int = 2000,
+    seed: int = config.RANDOM_STATE,
+) -> Path:
+    """Write a synthetic CSV plus the marker that identifies it as such.
+
+    Always use this instead of ``make_synthetic(...).to_csv(...)``: the CSV
+    alone is indistinguishable from the real dataset, and the marker is what
+    stops synthetic numbers being reported as findings about real customers.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    frame = make_synthetic(n=n, seed=seed)
+    frame.to_csv(path, index=False)
+    synthetic_marker_path(path).write_text(
+        json.dumps(
+            {
+                "synthetic": True,
+                "generator": "churnscope.data.make_synthetic",
+                "rows": int(n),
+                "seed": int(seed),
+                "warning": "Effect sizes are invented. Never report these as "
+                "results about real customers.",
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return path
 
 
 def _main(argv: list[str] | None = None) -> int:
@@ -253,9 +319,9 @@ def _main(argv: list[str] | None = None) -> int:
         print(f"clean dataset: {config.PROCESSED_CSV} rows={len(df)} churn_rate={rate:.4f}")
     else:
         config.RAW_DIR.mkdir(parents=True, exist_ok=True)
-        out = config.RAW_DIR / "telco_synthetic.csv"
-        make_synthetic(args.rows).to_csv(out, index=False)
+        out = save_synthetic(config.RAW_DIR / "telco_synthetic.csv", n=args.rows)
         print(f"synthetic dataset: {out} rows={args.rows}")
+        print(f"marker: {synthetic_marker_path(out)}")
     return 0
 
 

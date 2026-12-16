@@ -20,6 +20,10 @@ dependencies = [
   "scikit-learn>=1.3",
   "matplotlib>=3.7",
   "joblib>=1.3",
+  # Day 3 model comparison. Kept in the runtime deps rather than the CI
+  # workflow so `pip install -e ".[dev]"` is enough everywhere; train.py
+  # degrades gracefully (skips the candidate) if the import fails.
+  "xgboost>=2.0",
 ]
 
 [project.optional-dependencies]

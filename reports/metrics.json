@@ -1,0 +1,692 @@
+{
+  "generated_at": "2026-12-16T03:30:05+00:00",
+  "environment": {
+    "python": "3.13.18",
+    "scikit_learn": "1.9.1",
+    "pandas": "3.0.5",
+    "numpy": "2.5.3"
+  },
+  "data": {
+    "rows": 7043,
+    "churn_rate": 0.2654,
+    "train_rows": 5634,
+    "holdout_rows": 1409,
+    "model_columns": 30,
+    "encoded_columns": 65,
+    "synthetic": false
+  },
+  "protocol": {
+    "holdout_fraction": 0.2,
+    "cv_folds": 5,
+    "random_state": 42,
+    "selection_metric": "mean cross-validated ROC-AUC (ties on PR-AUC)",
+    "threshold_selection": "F1-maximising cut on out-of-fold predictions; the holdout is never used to choose anything"
+  },
+  "models": [
+    {
+      "name": "baseline_majority",
+      "note": "Predicts the majority class for everyone. Present only to keep the 73.5% accuracy floor visible; it has no discriminative power.",
+      "estimator": "DummyClassifier",
+      "params": {
+        "constant": null,
+        "random_state": null,
+        "strategy": "most_frequent"
+      },
+      "cv_folds": [
+        {
+          "roc_auc": 0.5,
+          "pr_auc": 0.2653,
+          "brier": 0.2653,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7347,
+          "true_negatives": 828,
+          "false_positives": 0,
+          "false_negatives": 299,
+          "true_positives": 0,
+          "fold": 1
+        },
+        {
+          "roc_auc": 0.5,
+          "pr_auc": 0.2653,
+          "brier": 0.2653,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7347,
+          "true_negatives": 828,
+          "false_positives": 0,
+          "false_negatives": 299,
+          "true_positives": 0,
+          "fold": 2
+        },
+        {
+          "roc_auc": 0.5,
+          "pr_auc": 0.2653,
+          "brier": 0.2653,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7347,
+          "true_negatives": 828,
+          "false_positives": 0,
+          "false_negatives": 299,
+          "true_positives": 0,
+          "fold": 3
+        },
+        {
+          "roc_auc": 0.5,
+          "pr_auc": 0.2653,
+          "brier": 0.2653,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7347,
+          "true_negatives": 828,
+          "false_positives": 0,
+          "false_negatives": 299,
+          "true_positives": 0,
+          "fold": 4
+        },
+        {
+          "roc_auc": 0.5,
+          "pr_auc": 0.2655,
+          "brier": 0.2655,
+          "threshold": 0.5,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accuracy": 0.7345,
+          "true_negatives": 827,
+          "false_positives": 0,
+          "false_negatives": 299,
+          "true_positives": 0,
+          "fold": 5
+        }
+      ],
+      "cv_summary": {
+        "roc_auc": {
+          "mean": 0.5,
+          "std": 0.0
+        },
+        "pr_auc": {
+          "mean": 0.2653,
+          "std": 0.0001
+        },
+        "brier": {
+          "mean": 0.2653,
+          "std": 0.0001
+        },
+        "precision": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "recall": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "f1": {
+          "mean": 0.0,
+          "std": 0.0
+        },
+        "accuracy": {
+          "mean": 0.7347,
+          "std": 0.0001
+        }
+      },
+      "fit_seconds": 0.16
+    },
+    {
+      "name": "logistic_regression",
+      "note": "Linear, fully interpretable, cheap to serve. The engineered tenure bucket gives it the non-linear tenure shape it cannot learn.",
+      "estimator": "LogisticRegression",
+      "params": {
+        "C": 1.0,
+        "class_weight": "balanced",
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": 0.0,
+        "max_iter": 2000,
+        "n_jobs": null,
+        "penalty": "deprecated",
+        "random_state": 42,
+        "solver": "lbfgs",
+        "tol": 0.0001,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "cv_folds": [
+        {
+          "roc_auc": 0.8443,
+          "pr_auc": 0.6417,
+          "brier": 0.1635,
+          "threshold": 0.5,
+          "precision": 0.5283,
+          "recall": 0.8127,
+          "f1": 0.6403,
+          "accuracy": 0.7578,
+          "true_negatives": 611,
+          "false_positives": 217,
+          "false_negatives": 56,
+          "true_positives": 243,
+          "fold": 1
+        },
+        {
+          "roc_auc": 0.8298,
+          "pr_auc": 0.6499,
+          "brier": 0.1705,
+          "threshold": 0.5,
+          "precision": 0.4966,
+          "recall": 0.7391,
+          "f1": 0.5941,
+          "accuracy": 0.732,
+          "true_negatives": 604,
+          "false_positives": 224,
+          "false_negatives": 78,
+          "true_positives": 221,
+          "fold": 2
+        },
+        {
+          "roc_auc": 0.8421,
+          "pr_auc": 0.6765,
+          "brier": 0.166,
+          "threshold": 0.5,
+          "precision": 0.5065,
+          "recall": 0.7793,
+          "f1": 0.614,
+          "accuracy": 0.74,
+          "true_negatives": 601,
+          "false_positives": 227,
+          "false_negatives": 66,
+          "true_positives": 233,
+          "fold": 3
+        },
+        {
+          "roc_auc": 0.8586,
+          "pr_auc": 0.6565,
+          "brier": 0.1635,
+          "threshold": 0.5,
+          "precision": 0.5229,
+          "recall": 0.8395,
+          "f1": 0.6444,
+          "accuracy": 0.7542,
+          "true_negatives": 599,
+          "false_positives": 229,
+          "false_negatives": 48,
+          "true_positives": 251,
+          "fold": 4
+        },
+        {
+          "roc_auc": 0.8593,
+          "pr_auc": 0.6769,
+          "brier": 0.1542,
+          "threshold": 0.5,
+          "precision": 0.5459,
+          "recall": 0.796,
+          "f1": 0.6476,
+          "accuracy": 0.77,
+          "true_negatives": 629,
+          "false_positives": 198,
+          "false_negatives": 61,
+          "true_positives": 238,
+          "fold": 5
+        }
+      ],
+      "cv_summary": {
+        "roc_auc": {
+          "mean": 0.8468,
+          "std": 0.0124
+        },
+        "pr_auc": {
+          "mean": 0.6603,
+          "std": 0.0159
+        },
+        "brier": {
+          "mean": 0.1635,
+          "std": 0.006
+        },
+        "precision": {
+          "mean": 0.52,
+          "std": 0.0192
+        },
+        "recall": {
+          "mean": 0.7933,
+          "std": 0.0376
+        },
+        "f1": {
+          "mean": 0.6281,
+          "std": 0.0232
+        },
+        "accuracy": {
+          "mean": 0.7508,
+          "std": 0.015
+        }
+      },
+      "fit_seconds": 0.33
+    },
+    {
+      "name": "random_forest",
+      "note": "Bagged trees; captures interactions without tuning. min_samples_leaf=5 keeps it from memorising single customers.",
+      "estimator": "RandomForestClassifier",
+      "params": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": "balanced_subsample",
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 400,
+        "n_jobs": -1,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "cv_folds": [
+        {
+          "roc_auc": 0.8388,
+          "pr_auc": 0.6333,
+          "brier": 0.1503,
+          "threshold": 0.5,
+          "precision": 0.5681,
+          "recall": 0.7391,
+          "f1": 0.6424,
+          "accuracy": 0.7817,
+          "true_negatives": 660,
+          "false_positives": 168,
+          "false_negatives": 78,
+          "true_positives": 221,
+          "fold": 1
+        },
+        {
+          "roc_auc": 0.8317,
+          "pr_auc": 0.6344,
+          "brier": 0.1545,
+          "threshold": 0.5,
+          "precision": 0.5452,
+          "recall": 0.6656,
+          "f1": 0.5994,
+          "accuracy": 0.764,
+          "true_negatives": 662,
+          "false_positives": 166,
+          "false_negatives": 100,
+          "true_positives": 199,
+          "fold": 2
+        },
+        {
+          "roc_auc": 0.8451,
+          "pr_auc": 0.6924,
+          "brier": 0.1475,
+          "threshold": 0.5,
+          "precision": 0.5558,
+          "recall": 0.7157,
+          "f1": 0.6257,
+          "accuracy": 0.7728,
+          "true_negatives": 657,
+          "false_positives": 171,
+          "false_negatives": 85,
+          "true_positives": 214,
+          "fold": 3
+        },
+        {
+          "roc_auc": 0.8457,
+          "pr_auc": 0.6498,
+          "brier": 0.1483,
+          "threshold": 0.5,
+          "precision": 0.5733,
+          "recall": 0.7458,
+          "f1": 0.6483,
+          "accuracy": 0.7853,
+          "true_negatives": 662,
+          "false_positives": 166,
+          "false_negatives": 76,
+          "true_positives": 223,
+          "fold": 4
+        },
+        {
+          "roc_auc": 0.8549,
+          "pr_auc": 0.6633,
+          "brier": 0.1414,
+          "threshold": 0.5,
+          "precision": 0.5845,
+          "recall": 0.7291,
+          "f1": 0.6488,
+          "accuracy": 0.7904,
+          "true_negatives": 672,
+          "false_positives": 155,
+          "false_negatives": 81,
+          "true_positives": 218,
+          "fold": 5
+        }
+      ],
+      "cv_summary": {
+        "roc_auc": {
+          "mean": 0.8432,
+          "std": 0.0086
+        },
+        "pr_auc": {
+          "mean": 0.6546,
+          "std": 0.0244
+        },
+        "brier": {
+          "mean": 0.1484,
+          "std": 0.0048
+        },
+        "precision": {
+          "mean": 0.5654,
+          "std": 0.0153
+        },
+        "recall": {
+          "mean": 0.7191,
+          "std": 0.032
+        },
+        "f1": {
+          "mean": 0.6329,
+          "std": 0.0209
+        },
+        "accuracy": {
+          "mean": 0.7788,
+          "std": 0.0105
+        }
+      },
+      "fit_seconds": 6.25
+    },
+    {
+      "name": "xgboost",
+      "note": "Boosted trees with shallow depth and a low learning rate; the usual strong baseline on tabular churn data.",
+      "estimator": "XGBClassifier",
+      "params": {
+        "objective": "binary:logistic",
+        "base_score": null,
+        "booster": null,
+        "callbacks": null,
+        "colsample_bylevel": null,
+        "colsample_bynode": null,
+        "colsample_bytree": 0.8,
+        "device": null,
+        "early_stopping_rounds": null,
+        "enable_categorical": true,
+        "eval_metric": "logloss",
+        "feature_types": null,
+        "feature_weights": null,
+        "gamma": null,
+        "grow_policy": null,
+        "importance_type": null,
+        "interaction_constraints": null,
+        "learning_rate": 0.05,
+        "max_bin": null,
+        "max_cat_threshold": null,
+        "max_cat_to_onehot": null,
+        "max_delta_step": null,
+        "max_depth": 4,
+        "max_leaves": null,
+        "min_child_weight": null,
+        "missing": NaN,
+        "monotone_constraints": null,
+        "multi_strategy": null,
+        "n_estimators": 400,
+        "n_jobs": -1,
+        "num_parallel_tree": null,
+        "random_state": 42,
+        "reg_alpha": null,
+        "reg_lambda": 1.0,
+        "sampling_method": null,
+        "scale_pos_weight": 2.7367,
+        "subsample": 0.9,
+        "tree_method": "hist",
+        "validate_parameters": null,
+        "verbosity": null
+      },
+      "cv_folds": [
+        {
+          "roc_auc": 0.8358,
+          "pr_auc": 0.6422,
+          "brier": 0.157,
+          "threshold": 0.5,
+          "precision": 0.5423,
+          "recall": 0.7291,
+          "f1": 0.622,
+          "accuracy": 0.7649,
+          "true_negatives": 644,
+          "false_positives": 184,
+          "false_negatives": 81,
+          "true_positives": 218,
+          "fold": 1
+        },
+        {
+          "roc_auc": 0.8258,
+          "pr_auc": 0.6204,
+          "brier": 0.1646,
+          "threshold": 0.5,
+          "precision": 0.5271,
+          "recall": 0.7157,
+          "f1": 0.6071,
+          "accuracy": 0.7542,
+          "true_negatives": 636,
+          "false_positives": 192,
+          "false_negatives": 85,
+          "true_positives": 214,
+          "fold": 2
+        },
+        {
+          "roc_auc": 0.8343,
+          "pr_auc": 0.6677,
+          "brier": 0.1603,
+          "threshold": 0.5,
+          "precision": 0.5343,
+          "recall": 0.7559,
+          "f1": 0.626,
+          "accuracy": 0.7604,
+          "true_negatives": 631,
+          "false_positives": 197,
+          "false_negatives": 73,
+          "true_positives": 226,
+          "fold": 3
+        },
+        {
+          "roc_auc": 0.853,
+          "pr_auc": 0.6683,
+          "brier": 0.1527,
+          "threshold": 0.5,
+          "precision": 0.5465,
+          "recall": 0.786,
+          "f1": 0.6447,
+          "accuracy": 0.7702,
+          "true_negatives": 633,
+          "false_positives": 195,
+          "false_negatives": 64,
+          "true_positives": 235,
+          "fold": 4
+        },
+        {
+          "roc_auc": 0.8419,
+          "pr_auc": 0.6514,
+          "brier": 0.1517,
+          "threshold": 0.5,
+          "precision": 0.5473,
+          "recall": 0.7157,
+          "f1": 0.6203,
+          "accuracy": 0.7673,
+          "true_negatives": 650,
+          "false_positives": 177,
+          "false_negatives": 85,
+          "true_positives": 214,
+          "fold": 5
+        }
+      ],
+      "cv_summary": {
+        "roc_auc": {
+          "mean": 0.8382,
+          "std": 0.0101
+        },
+        "pr_auc": {
+          "mean": 0.65,
+          "std": 0.0199
+        },
+        "brier": {
+          "mean": 0.1573,
+          "std": 0.0054
+        },
+        "precision": {
+          "mean": 0.5395,
+          "std": 0.0086
+        },
+        "recall": {
+          "mean": 0.7405,
+          "std": 0.0303
+        },
+        "f1": {
+          "mean": 0.624,
+          "std": 0.0136
+        },
+        "accuracy": {
+          "mean": 0.7634,
+          "std": 0.0063
+        }
+      },
+      "fit_seconds": 1.16
+    }
+  ],
+  "selected_model": {
+    "name": "logistic_regression",
+    "reason": "highest mean CV ROC-AUC (0.8468)",
+    "operating_threshold": 0.59,
+    "out_of_fold_f1_at_threshold": 0.638,
+    "cv_summary": {
+      "roc_auc": {
+        "mean": 0.8468,
+        "std": 0.0124
+      },
+      "pr_auc": {
+        "mean": 0.6603,
+        "std": 0.0159
+      },
+      "brier": {
+        "mean": 0.1635,
+        "std": 0.006
+      },
+      "precision": {
+        "mean": 0.52,
+        "std": 0.0192
+      },
+      "recall": {
+        "mean": 0.7933,
+        "std": 0.0376
+      },
+      "f1": {
+        "mean": 0.6281,
+        "std": 0.0232
+      },
+      "accuracy": {
+        "mean": 0.7508,
+        "std": 0.015
+      }
+    },
+    "holdout": {
+      "roc_auc": 0.8447,
+      "pr_auc": 0.6506,
+      "brier": 0.166,
+      "at_default_threshold": {
+        "threshold": 0.5,
+        "precision": 0.5059,
+        "recall": 0.8021,
+        "f1": 0.6205,
+        "accuracy": 0.7395,
+        "true_negatives": 742,
+        "false_positives": 293,
+        "false_negatives": 74,
+        "true_positives": 300
+      },
+      "at_selected_threshold": {
+        "threshold": 0.59,
+        "precision": 0.5544,
+        "recall": 0.7219,
+        "f1": 0.6272,
+        "accuracy": 0.7722,
+        "true_negatives": 818,
+        "false_positives": 217,
+        "false_negatives": 104,
+        "true_positives": 270
+      }
+    },
+    "top_features": {
+      "kind": "abs_coefficient",
+      "caveat": "Single-model attribution without interaction effects. Day 4 (SHAP) supersedes this.",
+      "features": [
+        {
+          "feature": "Contract_Two year",
+          "value": 0.63687
+        },
+        {
+          "feature": "tenure",
+          "value": 0.59031
+        },
+        {
+          "feature": "is_fiber_No",
+          "value": 0.53612
+        },
+        {
+          "feature": "MonthlyCharges",
+          "value": 0.46374
+        },
+        {
+          "feature": "avg_monthly_spend",
+          "value": 0.45794
+        },
+        {
+          "feature": "is_fiber_Yes",
+          "value": 0.4181
+        },
+        {
+          "feature": "InternetService_Fiber optic",
+          "value": 0.4181
+        },
+        {
+          "feature": "is_month_to_month_No",
+          "value": 0.40282
+        },
+        {
+          "feature": "InternetService_DSL",
+          "value": 0.33045
+        },
+        {
+          "feature": "is_new_customer_No",
+          "value": 0.29848
+        },
+        {
+          "feature": "num_addon_services",
+          "value": 0.28561
+        },
+        {
+          "feature": "Contract_Month-to-month",
+          "value": 0.2848
+        },
+        {
+          "feature": "is_month_to_month_Yes",
+          "value": 0.2848
+        },
+        {
+          "feature": "StreamingMovies_Yes",
+          "value": 0.27305
+        },
+        {
+          "feature": "StreamingTV_Yes",
+          "value": 0.26077
+        }
+      ]
+    }
+  }
+}

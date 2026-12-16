@@ -12,7 +12,13 @@ models/*
 reports/figures/*
 !reports/figures/.gitkeep
 !reports/figures/*.png
-reports/metrics.json
+# reports/metrics.json IS tracked: README.md and reports/MODELS.md quote its
+# numbers, and it is regenerated deterministically by `python -m churnscope.train`.
+# Tracking it is what lets a reader check every figure in the prose against the
+# run that produced it.
+
+# Synthetic-data markers (the CSVs they sit beside are ignored above)
+data/**/*.synthetic.json
 
 # Python
 __pycache__/
