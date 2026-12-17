@@ -10,13 +10,13 @@ Built on the [IBM Telco Customer Churn][telco] dataset: 7,043 customers,
 
 ## Status
 
-Day 3 of 7. Data, features and a trained, evaluated model are in place;
-explainability, serving and the dashboard follow.
+Day 4 of 7. Data, features, a trained and evaluated model, and a full
+explainability layer are in place; serving and the dashboard follow.
 
 - [x] **Day 1** — Repo scaffold, dataset acquisition and cleaning, tests, CI
 - [x] **Day 2** — EDA ([`reports/EDA.md`](reports/EDA.md)) and feature engineering
 - [x] **Day 3** — Model training and comparison ([`reports/MODELS.md`](reports/MODELS.md))
-- [ ] **Day 4** — SHAP explainability and `EXPLAINABILITY.md`
+- [x] **Day 4** — SHAP explainability ([`reports/EXPLAINABILITY.md`](reports/EXPLAINABILITY.md))
 - [ ] **Day 5** — FastAPI `/predict` endpoint with integration tests
 - [ ] **Day 6** — Streamlit dashboard, Dockerfile, expanded CI
 - [ ] **Day 7** — Final README with results, `RETROSPECTIVE.md`, v1.0.0 release
@@ -51,6 +51,19 @@ this problem.
 catches nobody, which is why a `most_frequent` dummy sits in the comparison
 table and why selection runs on ROC-AUC and PR-AUC instead.
 
+**The model's price sign looks broken, and isn't.** Net of every
+price-carrying column, SHAP says a *high* bill pushes a customer **toward
+staying** — the opposite of the raw correlation, where churners pay 74.44 a
+month against 61.27 for those who stay. Checking that against the labelled
+data settles it: churn climbs with the bill across the population (11.2% in
+the cheapest quartile to 32.9% in the priciest) but **reverses inside every
+internet tier** (fiber 55.7% → 26.3%, DSL 33.4% → 6.8%, no internet 8.4% →
+3.7%). It is a Simpson's paradox with `InternetService` as the confounder:
+fiber customers both pay the most and churn the most, so price only looks
+dangerous until you know who is on fiber. The model is right; the marginal
+correlation is the misleading one. Full working in
+[`reports/EXPLAINABILITY.md`](reports/EXPLAINABILITY.md).
+
 **Headline from the exploratory analysis** (full write-up in
 [`reports/EDA.md`](reports/EDA.md)): contract type dominates — month-to-month
 customers churn at 42.7% against 2.8% on a two-year contract — and the
@@ -72,6 +85,8 @@ python -m churnscope.eda           # figures + reports/eda_summary.json
 python -m churnscope.features      # churn rate per engineered flag
 python -m churnscope.train         # compare models -> reports/metrics.json
 python -m churnscope.report        # render reports/MODELS.md from that JSON
+python -m churnscope.explain       # SHAP -> reports/shap_summary.json + figures
+python -m churnscope.explain_report  # render reports/EXPLAINABILITY.md from that JSON
 pytest -q
 ```
 
@@ -88,10 +103,12 @@ src/churnscope/
   eda.py         figures and reports/eda_summary.json
   train.py       cross-validated model comparison, selection, holdout report
   report.py      renders reports/MODELS.md from reports/metrics.json
+  explain.py     SHAP values, level/redundancy analysis, price-sign check
+  explain_report.py  renders reports/EXPLAINABILITY.md from shap_summary.json
 data/raw/        downloaded CSV (git-ignored)
 data/processed/  cleaned CSV (git-ignored)
 tests/           offline tests + a 30-row fixture from the real data
-reports/         EDA.md, MODELS.md, metrics.json, eda_summary.json, figures/
+reports/         EDA.md, MODELS.md, EXPLAINABILITY.md, *.json, figures/
 models/          serialized models (git-ignored — `churnscope.train` rebuilds them)
 ```
 
@@ -190,6 +207,50 @@ real one, `save_synthetic()` writes a marker file beside it which `load_raw()`
 turns into `frame.attrs["synthetic"]`; `metrics.json` records the flag and
 `MODELS.md` prints a warning banner. Invented numbers cannot quietly become
 reported results.
+
+## Explainability
+
+`churnscope.explain` refits the selected model on the day-3 training split and
+computes SHAP values for all 1,409 held-out customers, then
+`churnscope.explain_report` renders the write-up from the JSON — the same
+no-drift rule the EDA and model reports follow.
+
+```bash
+python -m churnscope.explain         # shap_summary.json + 5 figures
+python -m churnscope.explain_report  # EXPLAINABILITY.md
+```
+
+Two guards run on every execution and are printed into the report:
+
+- **Reproduction.** The refit model is re-scored on the same holdout and
+  compared against the ROC-AUC day 3 published (0.8447 vs 0.8447). If the two
+  diverged, the attributions would be describing a different model, and the
+  report says so in bold rather than quietly carrying on.
+- **Additivity.** For every customer, base value + contributions must equal the
+  model's own logit. The largest discrepancy is `0.0`. `tests/test_explain.py`
+  asserts this rather than trusting it.
+
+Three things the analysis is careful about:
+
+**Magnitude is not direction.** The signed average of a contribution across the
+population is ~0 *by construction*, so an "importance" chart cannot tell you
+which way a feature pushes. Direction is asked conditionally — what a level
+does for the customers who actually have it — and lives in a separate figure.
+
+**Redundant columns split their credit.** `is_fiber` restates part of
+`InternetService`; `is_month_to_month` restates part of `Contract`. SHAP
+divides one signal between the columns carrying it, and every such pair here
+splits to **identical five-decimal shares** (its symmetry axiom, visible in the
+output). Quote the combined effect, not a half: fiber's real pull is +0.4432
+log-odds, not the +0.2216 either column shows alone.
+
+**A null control sets the floor.** `charge_delta` was kept from day 2 knowing
+it was useless (r = +0.002). It earns 0.0361 mean |SHAP| — about 14× less than
+`tenure` — which is what "a feature that means nothing" scores on this data,
+and the yardstick for calling anything else small.
+
+These are the model's reasons, not causes. Nothing here supports a claim that
+changing a customer's plan would change their behaviour.
 
 ## Development
 

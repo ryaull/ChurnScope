@@ -1,0 +1,1311 @@
+{
+  "generated_at": "2026-12-17T03:30:53+00:00",
+  "environment": {
+    "python": "3.13.18",
+    "scikit_learn": "1.10.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "shap": "0.54.1"
+  },
+  "model": {
+    "name": "logistic_regression",
+    "operating_threshold": 0.59,
+    "explainer": "linear",
+    "units": "log-odds",
+    "base_log_odds": -0.3381,
+    "base_probability": 0.4163
+  },
+  "reproduction_check": {
+    "description": "The day-3 model is refit here from the same split; if this score matches the published one, the attributions below describe the model that was actually reported on.",
+    "day3_reported_holdout_roc_auc": 0.8447,
+    "refit_holdout_roc_auc": 0.8447,
+    "absolute_difference": 0.0,
+    "tolerance": 0.005,
+    "within_tolerance": true,
+    "day3_environment": {
+      "python": "3.13.18",
+      "scikit_learn": "1.9.1",
+      "pandas": "3.0.5",
+      "numpy": "2.5.3"
+    }
+  },
+  "data": {
+    "explained_rows": 1409,
+    "holdout_rows": 1409,
+    "background_rows": 200,
+    "encoded_columns": 65,
+    "model_features": 30,
+    "synthetic": false
+  },
+  "validity": {
+    "max_additivity_error_log_odds": 0.0,
+    "note": "base_log_odds + sum(contributions) must equal the model's own logit for every customer. A non-zero value here means the attributions do not describe this model."
+  },
+  "caveats": [
+    "SHAP splits credit between correlated columns. This feature set is deliberately redundant (is_fiber vs InternetService, is_month_to_month vs Contract, avg_monthly_spend vs MonthlyCharges), so each share is part of a jointly-held signal, not a standalone importance.",
+    "charge_delta is carried as a known-null control (EDA: r=+0.002 against churn). Its attribution is the floor a meaningless feature earns here.",
+    "mean_shap in feature_importance is ~0 by construction (contributions are measured against the background mean and cancel across the population). Direction comes from level_effects, which conditions on the feature's value.",
+    "These are the model's reasons, not causes. Nothing here licenses a claim that changing a feature would change a customer's behaviour."
+  ],
+  "feature_importance": [
+    {
+      "feature": "tenure",
+      "encoded_columns": 1,
+      "mean_abs_shap": 0.52315,
+      "mean_shap": -0.03966,
+      "max_abs_shap": 1.00284
+    },
+    {
+      "feature": "is_fiber",
+      "encoded_columns": 2,
+      "mean_abs_shap": 0.47339,
+      "mean_shap": -0.03334,
+      "max_abs_shap": 0.50574
+    },
+    {
+      "feature": "MonthlyCharges",
+      "encoded_columns": 1,
+      "mean_abs_shap": 0.39702,
+      "mean_shap": 0.02166,
+      "max_abs_shap": 0.78949
+    },
+    {
+      "feature": "avg_monthly_spend",
+      "encoded_columns": 1,
+      "mean_abs_shap": 0.39207,
+      "mean_shap": 0.02441,
+      "max_abs_shap": 0.80185
+    },
+    {
+      "feature": "InternetService",
+      "encoded_columns": 3,
+      "mean_abs_shap": 0.34673,
+      "mean_shap": -0.02161,
+      "max_abs_shap": 0.37491
+    },
+    {
+      "feature": "is_month_to_month",
+      "encoded_columns": 2,
+      "mean_abs_shap": 0.33646,
+      "mean_shap": -0.04221,
+      "max_abs_shap": 0.41945
+    },
+    {
+      "feature": "Contract",
+      "encoded_columns": 3,
+      "mean_abs_shap": 0.29906,
+      "mean_shap": -0.05839,
+      "max_abs_shap": 0.74947
+    },
+    {
+      "feature": "num_addon_services",
+      "encoded_columns": 1,
+      "mean_abs_shap": 0.23916,
+      "mean_shap": -0.00656,
+      "max_abs_shap": 0.61605
+    },
+    {
+      "feature": "MultipleLines",
+      "encoded_columns": 3,
+      "mean_abs_shap": 0.2246,
+      "mean_shap": 0.00387,
+      "max_abs_shap": 0.27703
+    },
+    {
+      "feature": "StreamingMovies",
+      "encoded_columns": 3,
+      "mean_abs_shap": 0.22022,
+      "mean_shap": -0.00741,
+      "max_abs_shap": 0.2834
+    },
+    {
+      "feature": "StreamingTV",
+      "encoded_columns": 3,
+      "mean_abs_shap": 0.21013,
+      "mean_shap": -0.0146,
+      "max_abs_shap": 0.26852
+    },
+    {
+      "feature": "OnlineSecurity",
+      "encoded_columns": 3,
+      "mean_abs_shap": 0.2005,
+      "mean_shap": -0.02001,
+      "max_abs_shap": 0.25463
+    },
+    {
+      "feature": "TechSupport",
+      "encoded_columns": 3,
+      "mean_abs_shap": 0.17317,
+      "mean_shap": -0.01926,
+      "max_abs_shap": 0.2465
+    },
+    {
+      "feature": "is_new_customer",
+      "encoded_columns": 2,
+      "mean_abs_shap": 0.16724,
+      "mean_shap": -0.00444,
+      "max_abs_shap": 0.36878
+    },
+    {
+      "feature": "PaperlessBilling",
+      "encoded_columns": 2,
+      "mean_abs_shap": 0.16118,
+      "mean_shap": -0.03083,
+      "max_abs_shap": 0.23774
+    },
+    {
+      "feature": "PaymentMethod",
+      "encoded_columns": 4,
+      "mean_abs_shap": 0.13147,
+      "mean_shap": -0.00721,
+      "max_abs_shap": 0.18501
+    },
+    {
+      "feature": "tenure_bucket",
+      "encoded_columns": 5,
+      "mean_abs_shap": 0.1211,
+      "mean_shap": 0.01363,
+      "max_abs_shap": 0.20342
+    },
+    {
+      "feature": "OnlineBackup",
+      "encoded_columns": 3,
+      "mean_abs_shap": 0.11464,
+      "mean_shap": -0.01359,
+      "max_abs_shap": 0.21884
+    },
+    {
+      "feature": "has_internet",
+      "encoded_columns": 2,
+      "mean_abs_shap": 0.09518,
+      "mean_shap": -0.01069,
+      "max_abs_shap": 0.23905
+    },
+    {
+      "feature": "DeviceProtection",
+      "encoded_columns": 3,
+      "mean_abs_shap": 0.08126,
+      "mean_shap": -0.00894,
+      "max_abs_shap": 0.20369
+    },
+    {
+      "feature": "auto_payment",
+      "encoded_columns": 2,
+      "mean_abs_shap": 0.06023,
+      "mean_shap": 0.00034,
+      "max_abs_shap": 0.06929
+    },
+    {
+      "feature": "Dependents",
+      "encoded_columns": 2,
+      "mean_abs_shap": 0.05927,
+      "mean_shap": -0.00593,
+      "max_abs_shap": 0.10657
+    },
+    {
+      "feature": "Partner",
+      "encoded_columns": 2,
+      "mean_abs_shap": 0.05297,
+      "mean_shap": 0.00241,
+      "max_abs_shap": 0.05797
+    },
+    {
+      "feature": "SeniorCitizen",
+      "encoded_columns": 1,
+      "mean_abs_shap": 0.05234,
+      "mean_shap": -0.01407,
+      "max_abs_shap": 0.12147
+    },
+    {
+      "feature": "household_size",
+      "encoded_columns": 1,
+      "mean_abs_shap": 0.05051,
+      "mean_shap": -0.00431,
+      "max_abs_shap": 0.08688
+    },
+    {
+      "feature": "PhoneService",
+      "encoded_columns": 2,
+      "mean_abs_shap": 0.04165,
+      "mean_shap": 0.00914,
+      "max_abs_shap": 0.18619
+    },
+    {
+      "feature": "charge_delta",
+      "encoded_columns": 1,
+      "mean_abs_shap": 0.03611,
+      "mean_shap": -0.00407,
+      "max_abs_shap": 0.35484
+    },
+    {
+      "feature": "TotalCharges",
+      "encoded_columns": 1,
+      "mean_abs_shap": 0.02301,
+      "mean_shap": 0.00069,
+      "max_abs_shap": 0.08049
+    },
+    {
+      "feature": "monthly_per_service",
+      "encoded_columns": 1,
+      "mean_abs_shap": 0.02162,
+      "mean_shap": 0.00044,
+      "max_abs_shap": 0.07245
+    },
+    {
+      "feature": "gender",
+      "encoded_columns": 2,
+      "mean_abs_shap": 0.01676,
+      "mean_shap": 0.00109,
+      "max_abs_shap": 0.01741
+    }
+  ],
+  "encoded_importance_top": [
+    {
+      "feature": "tenure",
+      "mean_abs_shap": 0.52315,
+      "mean_shap": -0.03966
+    },
+    {
+      "feature": "MonthlyCharges",
+      "mean_abs_shap": 0.39702,
+      "mean_shap": 0.02166
+    },
+    {
+      "feature": "avg_monthly_spend",
+      "mean_abs_shap": 0.39207,
+      "mean_shap": 0.02441
+    },
+    {
+      "feature": "is_fiber_No",
+      "mean_abs_shap": 0.26597,
+      "mean_shap": -0.01873
+    },
+    {
+      "feature": "num_addon_services",
+      "mean_abs_shap": 0.23916,
+      "mean_shap": -0.00656
+    },
+    {
+      "feature": "Contract_Two year",
+      "mean_abs_shap": 0.21017,
+      "mean_shap": -0.04042
+    },
+    {
+      "feature": "InternetService_Fiber optic",
+      "mean_abs_shap": 0.20742,
+      "mean_shap": -0.01461
+    },
+    {
+      "feature": "is_fiber_Yes",
+      "mean_abs_shap": 0.20742,
+      "mean_shap": -0.01461
+    },
+    {
+      "feature": "is_month_to_month_No",
+      "mean_abs_shap": 0.1971,
+      "mean_shap": -0.02473
+    },
+    {
+      "feature": "InternetService_DSL",
+      "mean_abs_shap": 0.1492,
+      "mean_shap": 0.00049
+    },
+    {
+      "feature": "Contract_Month-to-month",
+      "mean_abs_shap": 0.13936,
+      "mean_shap": -0.01748
+    },
+    {
+      "feature": "is_month_to_month_Yes",
+      "mean_abs_shap": 0.13936,
+      "mean_shap": -0.01748
+    },
+    {
+      "feature": "StreamingMovies_Yes",
+      "mean_abs_shap": 0.12904,
+      "mean_shap": -0.00397
+    },
+    {
+      "feature": "MultipleLines_Yes",
+      "mean_abs_shap": 0.12535,
+      "mean_shap": 0.00321
+    },
+    {
+      "feature": "StreamingTV_Yes",
+      "mean_abs_shap": 0.12294,
+      "mean_shap": -0.00806
+    }
+  ],
+  "level_effects": [
+    {
+      "column": "tenure",
+      "type": "numeric",
+      "mean_abs_shap": 0.52315,
+      "mean_shap_low_quartile": 0.6505,
+      "mean_shap_high_quartile": -0.8419,
+      "high_value_direction": "toward staying"
+    },
+    {
+      "column": "MonthlyCharges",
+      "type": "numeric",
+      "mean_abs_shap": 0.39702,
+      "mean_shap_low_quartile": 0.6712,
+      "mean_shap_high_quartile": -0.5336,
+      "high_value_direction": "toward staying"
+    },
+    {
+      "column": "avg_monthly_spend",
+      "type": "numeric",
+      "mean_abs_shap": 0.39207,
+      "mean_shap_low_quartile": 0.6646,
+      "mean_shap_high_quartile": -0.5276,
+      "high_value_direction": "toward staying"
+    },
+    {
+      "column": "is_fiber_No",
+      "type": "one_hot",
+      "customers_with_level": 796,
+      "share_with_level": 0.5649,
+      "mean_abs_shap": 0.26597,
+      "mean_shap_when_active": -0.252,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "num_addon_services",
+      "type": "numeric",
+      "mean_abs_shap": 0.23916,
+      "mean_shap_low_quartile": -0.308,
+      "mean_shap_high_quartile": 0.3001,
+      "high_value_direction": "toward churn"
+    },
+    {
+      "column": "Contract_Two year",
+      "type": "one_hot",
+      "customers_with_level": 336,
+      "share_with_level": 0.2385,
+      "mean_abs_shap": 0.21017,
+      "mean_shap_when_active": -0.5254,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "InternetService_Fiber optic",
+      "type": "one_hot",
+      "customers_with_level": 613,
+      "share_with_level": 0.4351,
+      "mean_abs_shap": 0.20742,
+      "mean_shap_when_active": 0.2216,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "is_fiber_Yes",
+      "type": "one_hot",
+      "customers_with_level": 613,
+      "share_with_level": 0.4351,
+      "mean_abs_shap": 0.20742,
+      "mean_shap_when_active": 0.2216,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "is_month_to_month_No",
+      "type": "one_hot",
+      "customers_with_level": 636,
+      "share_with_level": 0.4514,
+      "mean_abs_shap": 0.1971,
+      "mean_shap_when_active": -0.2457,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "InternetService_DSL",
+      "type": "one_hot",
+      "customers_with_level": 484,
+      "share_with_level": 0.3435,
+      "mean_abs_shap": 0.1492,
+      "mean_shap_when_active": -0.2164,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "Contract_Month-to-month",
+      "type": "one_hot",
+      "customers_with_level": 773,
+      "share_with_level": 0.5486,
+      "mean_abs_shap": 0.13936,
+      "mean_shap_when_active": 0.1111,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "is_month_to_month_Yes",
+      "type": "one_hot",
+      "customers_with_level": 773,
+      "share_with_level": 0.5486,
+      "mean_abs_shap": 0.13936,
+      "mean_shap_when_active": 0.1111,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "StreamingMovies_Yes",
+      "type": "one_hot",
+      "customers_with_level": 529,
+      "share_with_level": 0.3754,
+      "mean_abs_shap": 0.12904,
+      "mean_shap_when_active": 0.1666,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "MultipleLines_Yes",
+      "type": "one_hot",
+      "customers_with_level": 581,
+      "share_with_level": 0.4123,
+      "mean_abs_shap": 0.12535,
+      "mean_shap_when_active": 0.1559,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "StreamingTV_Yes",
+      "type": "one_hot",
+      "customers_with_level": 513,
+      "share_with_level": 0.3641,
+      "mean_abs_shap": 0.12294,
+      "mean_shap_when_active": 0.1578,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "OnlineSecurity_No",
+      "type": "one_hot",
+      "customers_with_level": 701,
+      "share_with_level": 0.4975,
+      "mean_abs_shap": 0.11523,
+      "mean_shap_when_active": 0.1048,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "PaperlessBilling_No",
+      "type": "one_hot",
+      "customers_with_level": 569,
+      "share_with_level": 0.4038,
+      "mean_abs_shap": 0.10799,
+      "mean_shap_when_active": -0.1593,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "MultipleLines_No",
+      "type": "one_hot",
+      "customers_with_level": 705,
+      "share_with_level": 0.5004,
+      "mean_abs_shap": 0.10591,
+      "mean_shap_when_active": -0.1123,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "is_new_customer_No",
+      "type": "one_hot",
+      "customers_with_level": 1098,
+      "share_with_level": 0.7793,
+      "mean_abs_shap": 0.10423,
+      "mean_shap_when_active": -0.0686,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "TechSupport_No",
+      "type": "one_hot",
+      "customers_with_level": 702,
+      "share_with_level": 0.4982,
+      "mean_abs_shap": 0.09768,
+      "mean_shap_when_active": 0.0879,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "StreamingMovies_No",
+      "type": "one_hot",
+      "customers_with_level": 568,
+      "share_with_level": 0.4031,
+      "mean_abs_shap": 0.09001,
+      "mean_shap_when_active": -0.1066,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "StreamingTV_No",
+      "type": "one_hot",
+      "customers_with_level": 584,
+      "share_with_level": 0.4145,
+      "mean_abs_shap": 0.08419,
+      "mean_shap_when_active": -0.1004,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "PaymentMethod_Electronic check",
+      "type": "one_hot",
+      "customers_with_level": 474,
+      "share_with_level": 0.3364,
+      "mean_abs_shap": 0.08418,
+      "mean_shap_when_active": 0.12,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "Contract_One year",
+      "type": "one_hot",
+      "customers_with_level": 300,
+      "share_with_level": 0.2129,
+      "mean_abs_shap": 0.07873,
+      "mean_shap_when_active": 0.1837,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "tenure_bucket_25-48",
+      "type": "one_hot",
+      "customers_with_level": 304,
+      "share_with_level": 0.2158,
+      "mean_abs_shap": 0.06908,
+      "mean_shap_when_active": -0.127,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "InternetService_No",
+      "type": "one_hot",
+      "customers_with_level": 312,
+      "share_with_level": 0.2214,
+      "mean_abs_shap": 0.06674,
+      "mean_shap_when_active": -0.1676,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "OnlineSecurity_No internet service",
+      "type": "one_hot",
+      "customers_with_level": 312,
+      "share_with_level": 0.2214,
+      "mean_abs_shap": 0.06674,
+      "mean_shap_when_active": -0.1676,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "OnlineBackup_No internet service",
+      "type": "one_hot",
+      "customers_with_level": 312,
+      "share_with_level": 0.2214,
+      "mean_abs_shap": 0.06674,
+      "mean_shap_when_active": -0.1676,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "DeviceProtection_No internet service",
+      "type": "one_hot",
+      "customers_with_level": 312,
+      "share_with_level": 0.2214,
+      "mean_abs_shap": 0.06674,
+      "mean_shap_when_active": -0.1676,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "TechSupport_No internet service",
+      "type": "one_hot",
+      "customers_with_level": 312,
+      "share_with_level": 0.2214,
+      "mean_abs_shap": 0.06674,
+      "mean_shap_when_active": -0.1676,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "StreamingTV_No internet service",
+      "type": "one_hot",
+      "customers_with_level": 312,
+      "share_with_level": 0.2214,
+      "mean_abs_shap": 0.06674,
+      "mean_shap_when_active": -0.1676,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "StreamingMovies_No internet service",
+      "type": "one_hot",
+      "customers_with_level": 312,
+      "share_with_level": 0.2214,
+      "mean_abs_shap": 0.06674,
+      "mean_shap_when_active": -0.1676,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "has_internet_No",
+      "type": "one_hot",
+      "customers_with_level": 312,
+      "share_with_level": 0.2214,
+      "mean_abs_shap": 0.06674,
+      "mean_shap_when_active": -0.1676,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "PaymentMethod_Mailed check",
+      "type": "one_hot",
+      "customers_with_level": 326,
+      "share_with_level": 0.2314,
+      "mean_abs_shap": 0.06323,
+      "mean_shap_when_active": -0.1451,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "tenure_bucket_0-6",
+      "type": "one_hot",
+      "customers_with_level": 311,
+      "share_with_level": 0.2207,
+      "mean_abs_shap": 0.06302,
+      "mean_shap_when_active": 0.139,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "is_new_customer_Yes",
+      "type": "one_hot",
+      "customers_with_level": 311,
+      "share_with_level": 0.2207,
+      "mean_abs_shap": 0.06302,
+      "mean_shap_when_active": 0.139,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "OnlineBackup_No",
+      "type": "one_hot",
+      "customers_with_level": 646,
+      "share_with_level": 0.4585,
+      "mean_abs_shap": 0.06174,
+      "mean_shap_when_active": 0.0611,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "auto_payment_Yes",
+      "type": "one_hot",
+      "customers_with_level": 609,
+      "share_with_level": 0.4322,
+      "mean_abs_shap": 0.0591,
+      "mean_shap_when_active": -0.068,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "OnlineSecurity_Yes",
+      "type": "one_hot",
+      "customers_with_level": 396,
+      "share_with_level": 0.2811,
+      "mean_abs_shap": 0.05698,
+      "mean_shap_when_active": -0.1042,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "Partner_No",
+      "type": "one_hot",
+      "customers_with_level": 736,
+      "share_with_level": 0.5224,
+      "mean_abs_shap": 0.05587,
+      "mean_shap_when_active": -0.051,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "Dependents_Yes",
+      "type": "one_hot",
+      "customers_with_level": 431,
+      "share_with_level": 0.3059,
+      "mean_abs_shap": 0.05375,
+      "mean_shap_when_active": -0.0967,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "PaperlessBilling_Yes",
+      "type": "one_hot",
+      "customers_with_level": 840,
+      "share_with_level": 0.5962,
+      "mean_abs_shap": 0.05319,
+      "mean_shap_when_active": 0.0361,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "SeniorCitizen",
+      "type": "numeric",
+      "mean_abs_shap": 0.05234,
+      "mean_shap_low_quartile": -0.0394,
+      "mean_shap_high_quartile": -0.0141,
+      "high_value_direction": "toward staying"
+    },
+    {
+      "column": "household_size",
+      "type": "numeric",
+      "mean_abs_shap": 0.05051,
+      "mean_shap_low_quartile": 0.0489,
+      "mean_shap_high_quartile": -0.0869,
+      "high_value_direction": "toward staying"
+    },
+    {
+      "column": "TechSupport_Yes",
+      "type": "one_hot",
+      "customers_with_level": 395,
+      "share_with_level": 0.2803,
+      "mean_abs_shap": 0.04271,
+      "mean_shap_when_active": -0.0791,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "tenure_bucket_13-24",
+      "type": "one_hot",
+      "customers_with_level": 206,
+      "share_with_level": 0.1462,
+      "mean_abs_shap": 0.03832,
+      "mean_shap_when_active": -0.1371,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "gender_Female",
+      "type": "one_hot",
+      "customers_with_level": 687,
+      "share_with_level": 0.4876,
+      "mean_abs_shap": 0.03791,
+      "mean_shap_when_active": -0.0364,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "charge_delta",
+      "type": "numeric",
+      "mean_abs_shap": 0.03611,
+      "mean_shap_low_quartile": 0.0578,
+      "mean_shap_high_quartile": -0.0658,
+      "high_value_direction": "toward staying"
+    },
+    {
+      "column": "PhoneService_No",
+      "type": "one_hot",
+      "customers_with_level": 123,
+      "share_with_level": 0.0873,
+      "mean_abs_shap": 0.03231,
+      "mean_shap_when_active": -0.1444,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "MultipleLines_No phone service",
+      "type": "one_hot",
+      "customers_with_level": 123,
+      "share_with_level": 0.0873,
+      "mean_abs_shap": 0.03231,
+      "mean_shap_when_active": -0.1444,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "has_internet_Yes",
+      "type": "one_hot",
+      "customers_with_level": 1097,
+      "share_with_level": 0.7786,
+      "mean_abs_shap": 0.02844,
+      "mean_shap_when_active": 0.0162,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "DeviceProtection_No",
+      "type": "one_hot",
+      "customers_with_level": 623,
+      "share_with_level": 0.4422,
+      "mean_abs_shap": 0.02399,
+      "mean_shap_when_active": 0.027,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "TotalCharges",
+      "type": "numeric",
+      "mean_abs_shap": 0.02301,
+      "mean_shap_low_quartile": -0.0254,
+      "mean_shap_high_quartile": 0.0435,
+      "high_value_direction": "toward churn"
+    },
+    {
+      "column": "PaymentMethod_Bank transfer (automatic)",
+      "type": "one_hot",
+      "customers_with_level": 300,
+      "share_with_level": 0.2129,
+      "mean_abs_shap": 0.02213,
+      "mean_shap_when_active": -0.0517,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "monthly_per_service",
+      "type": "numeric",
+      "mean_abs_shap": 0.02162,
+      "mean_shap_low_quartile": 0.0266,
+      "mean_shap_high_quartile": -0.0377,
+      "high_value_direction": "toward staying"
+    },
+    {
+      "column": "gender_Male",
+      "type": "one_hot",
+      "customers_with_level": 722,
+      "share_with_level": 0.5124,
+      "mean_abs_shap": 0.02115,
+      "mean_shap_when_active": -0.022,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "PaymentMethod_Credit card (automatic)",
+      "type": "one_hot",
+      "customers_with_level": 309,
+      "share_with_level": 0.2193,
+      "mean_abs_shap": 0.01869,
+      "mean_shap_when_active": -0.0425,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "DeviceProtection_Yes",
+      "type": "one_hot",
+      "customers_with_level": 474,
+      "share_with_level": 0.3364,
+      "mean_abs_shap": 0.01787,
+      "mean_shap_when_active": 0.0246,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "tenure_bucket_49+",
+      "type": "one_hot",
+      "customers_with_level": 450,
+      "share_with_level": 0.3194,
+      "mean_abs_shap": 0.01656,
+      "mean_shap_when_active": 0.0303,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "OnlineBackup_Yes",
+      "type": "one_hot",
+      "customers_with_level": 451,
+      "share_with_level": 0.3201,
+      "mean_abs_shap": 0.01542,
+      "mean_shap_when_active": -0.0247,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "PhoneService_Yes",
+      "type": "one_hot",
+      "customers_with_level": 1286,
+      "share_with_level": 0.9127,
+      "mean_abs_shap": 0.00934,
+      "mean_shap_when_active": 0.0062,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "Dependents_No",
+      "type": "one_hot",
+      "customers_with_level": 978,
+      "share_with_level": 0.6941,
+      "mean_abs_shap": 0.00551,
+      "mean_shap_when_active": 0.0036,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "Partner_Yes",
+      "type": "one_hot",
+      "customers_with_level": 673,
+      "share_with_level": 0.4776,
+      "mean_abs_shap": 0.0029,
+      "mean_shap_when_active": -0.0032,
+      "direction_when_active": "toward staying"
+    },
+    {
+      "column": "auto_payment_No",
+      "type": "one_hot",
+      "customers_with_level": 800,
+      "share_with_level": 0.5678,
+      "mean_abs_shap": 0.00113,
+      "mean_shap_when_active": 0.001,
+      "direction_when_active": "toward churn"
+    },
+    {
+      "column": "tenure_bucket_7-12",
+      "type": "one_hot",
+      "customers_with_level": 138,
+      "share_with_level": 0.0979,
+      "mean_abs_shap": 4e-05,
+      "mean_shap_when_active": -0.0002,
+      "direction_when_active": "toward staying"
+    }
+  ],
+  "redundancy_analysis": {
+    "redundant_pairs": [
+      {
+        "group": "fiber_internet",
+        "columns": [
+          "InternetService_Fiber optic",
+          "is_fiber_Yes"
+        ],
+        "per_column_mean_abs_shap": [
+          0.20742,
+          0.20742
+        ],
+        "evenly_split": true,
+        "customers_with_level": 613,
+        "combined_mean_shap_when_active": 0.4432,
+        "direction_when_active": "toward churn"
+      },
+      {
+        "group": "month_to_month_contract",
+        "columns": [
+          "Contract_Month-to-month",
+          "is_month_to_month_Yes"
+        ],
+        "per_column_mean_abs_shap": [
+          0.13936,
+          0.13936
+        ],
+        "evenly_split": true,
+        "customers_with_level": 773,
+        "combined_mean_shap_when_active": 0.2221,
+        "direction_when_active": "toward churn"
+      },
+      {
+        "group": "no_internet",
+        "columns": [
+          "InternetService_No",
+          "has_internet_No"
+        ],
+        "per_column_mean_abs_shap": [
+          0.06674,
+          0.06674
+        ],
+        "evenly_split": true,
+        "customers_with_level": 312,
+        "combined_mean_shap_when_active": -0.3352,
+        "direction_when_active": "toward staying"
+      },
+      {
+        "group": "new_customer",
+        "columns": [
+          "tenure_bucket_0-6",
+          "is_new_customer_Yes"
+        ],
+        "per_column_mean_abs_shap": [
+          0.06302,
+          0.06302
+        ],
+        "evenly_split": true,
+        "customers_with_level": 311,
+        "combined_mean_shap_when_active": 0.2779,
+        "direction_when_active": "toward churn"
+      }
+    ],
+    "price_block": {
+      "columns": [
+        "MonthlyCharges",
+        "avg_monthly_spend",
+        "TotalCharges",
+        "monthly_per_service",
+        "charge_delta"
+      ],
+      "question": "Net of every price column, which way does a high bill push?",
+      "mean_shap_cheapest_quartile": 1.3331,
+      "mean_shap_priciest_quartile": -1.0386,
+      "priciest_quartile_direction": "toward staying",
+      "mean_monthly_charges_cheapest_quartile": 21.88,
+      "mean_monthly_charges_priciest_quartile": 100.17
+    }
+  },
+  "price_sign_check": {
+    "question": "Does a higher bill really mean more churn, once the internet tier is held fixed?",
+    "marginal": {
+      "mean_monthly_charges_churned": 74.44,
+      "mean_monthly_charges_stayed": 61.27
+    },
+    "by_charge_quartile": {
+      "all_customers": [
+        {
+          "quartile": 1,
+          "customers": 1762,
+          "mean_monthly_charges": 22.23,
+          "churn_rate": 0.1124
+        },
+        {
+          "quartile": 2,
+          "customers": 1766,
+          "mean_monthly_charges": 55.73,
+          "churn_rate": 0.2458
+        },
+        {
+          "quartile": 3,
+          "customers": 1757,
+          "mean_monthly_charges": 80.33,
+          "churn_rate": 0.3751
+        },
+        {
+          "quartile": 4,
+          "customers": 1758,
+          "mean_monthly_charges": 100.9,
+          "churn_rate": 0.3288
+        }
+      ],
+      "within_internet_tier": {
+        "DSL": [
+          {
+            "quartile": 1,
+            "customers": 607,
+            "mean_monthly_charges": 37.71,
+            "churn_rate": 0.3344
+          },
+          {
+            "quartile": 2,
+            "customers": 607,
+            "mean_monthly_charges": 52.13,
+            "churn_rate": 0.2504
+          },
+          {
+            "quartile": 3,
+            "customers": 604,
+            "mean_monthly_charges": 63.0,
+            "churn_rate": 0.1043
+          },
+          {
+            "quartile": 4,
+            "customers": 603,
+            "mean_monthly_charges": 79.74,
+            "churn_rate": 0.068
+          }
+        ],
+        "Fiber optic": [
+          {
+            "quartile": 1,
+            "customers": 781,
+            "mean_monthly_charges": 74.91,
+            "churn_rate": 0.557
+          },
+          {
+            "quartile": 2,
+            "customers": 767,
+            "mean_monthly_charges": 86.65,
+            "churn_rate": 0.4485
+          },
+          {
+            "quartile": 3,
+            "customers": 777,
+            "mean_monthly_charges": 96.89,
+            "churn_rate": 0.4054
+          },
+          {
+            "quartile": 4,
+            "customers": 771,
+            "mean_monthly_charges": 107.71,
+            "churn_rate": 0.2633
+          }
+        ],
+        "No": [
+          {
+            "quartile": 1,
+            "customers": 403,
+            "mean_monthly_charges": 19.41,
+            "churn_rate": 0.0844
+          },
+          {
+            "quartile": 2,
+            "customers": 391,
+            "mean_monthly_charges": 19.95,
+            "churn_rate": 0.0946
+          },
+          {
+            "quartile": 3,
+            "customers": 357,
+            "mean_monthly_charges": 20.47,
+            "churn_rate": 0.0784
+          },
+          {
+            "quartile": 4,
+            "customers": 375,
+            "mean_monthly_charges": 24.63,
+            "churn_rate": 0.0373
+          }
+        ]
+      }
+    },
+    "top_minus_bottom_quartile_churn_rate": {
+      "all_customers": 0.2164,
+      "DSL": -0.2664,
+      "Fiber optic": -0.2937,
+      "No": -0.0471
+    },
+    "verdict": {
+      "marginal_direction": "churn rises with price",
+      "conditional_direction": "churn falls with price in every internet tier",
+      "sign_reverses_within_tier": true
+    }
+  },
+  "cases": [
+    {
+      "label": "highest predicted risk",
+      "predicted_probability": 0.9632,
+      "actual_churn": 1,
+      "base_log_odds": -0.3381,
+      "total_log_odds": 3.2662,
+      "drivers": [
+        {
+          "feature": "tenure",
+          "value": 1,
+          "shap_log_odds": 0.7032,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "is_fiber",
+          "value": "Yes",
+          "shap_log_odds": 0.5057,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "MonthlyCharges",
+          "value": 95.1,
+          "shap_log_odds": -0.4556,
+          "direction": "toward staying"
+        },
+        {
+          "feature": "avg_monthly_spend",
+          "value": 95.1,
+          "shap_log_odds": -0.4459,
+          "direction": "toward staying"
+        },
+        {
+          "feature": "InternetService",
+          "value": "Fiber optic",
+          "shap_log_odds": 0.3736,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "is_new_customer",
+          "value": "Yes",
+          "shap_log_odds": 0.3688,
+          "direction": "toward churn"
+        }
+      ]
+    },
+    {
+      "label": "lowest predicted risk",
+      "predicted_probability": 0.0118,
+      "actual_churn": 0,
+      "base_log_odds": -0.3381,
+      "total_log_odds": -4.4282,
+      "drivers": [
+        {
+          "feature": "tenure",
+          "value": 72,
+          "shap_log_odds": -1.0028,
+          "direction": "toward staying"
+        },
+        {
+          "feature": "Contract",
+          "value": "Two year",
+          "shap_log_odds": -0.7495,
+          "direction": "toward staying"
+        },
+        {
+          "feature": "avg_monthly_spend",
+          "value": 19.4604,
+          "shap_log_odds": 0.7002,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "MonthlyCharges",
+          "value": 20.3,
+          "shap_log_odds": 0.6955,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "is_fiber",
+          "value": "No",
+          "shap_log_odds": -0.4485,
+          "direction": "toward staying"
+        },
+        {
+          "feature": "is_month_to_month",
+          "value": "No",
+          "shap_log_odds": -0.4195,
+          "direction": "toward staying"
+        }
+      ]
+    },
+    {
+      "label": "false positive (flagged, did not churn)",
+      "predicted_probability": 0.8569,
+      "actual_churn": 0,
+      "base_log_odds": -0.3381,
+      "total_log_odds": 1.7896,
+      "drivers": [
+        {
+          "feature": "avg_monthly_spend",
+          "value": 113.5688,
+          "shap_log_odds": -0.7257,
+          "direction": "toward staying"
+        },
+        {
+          "feature": "tenure",
+          "value": 8,
+          "shap_log_odds": 0.535,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "MonthlyCharges",
+          "value": 100.15,
+          "shap_log_odds": -0.5333,
+          "direction": "toward staying"
+        },
+        {
+          "feature": "is_fiber",
+          "value": "Yes",
+          "shap_log_odds": 0.5057,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "InternetService",
+          "value": "Fiber optic",
+          "shap_log_odds": 0.3736,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "StreamingMovies",
+          "value": "Yes",
+          "shap_log_odds": 0.2834,
+          "direction": "toward churn"
+        }
+      ]
+    },
+    {
+      "label": "false negative (missed churner)",
+      "predicted_probability": 0.5532,
+      "actual_churn": 1,
+      "base_log_odds": -0.3381,
+      "total_log_odds": 0.2137,
+      "drivers": [
+        {
+          "feature": "is_fiber",
+          "value": "No",
+          "shap_log_odds": -0.4485,
+          "direction": "toward staying"
+        },
+        {
+          "feature": "InternetService",
+          "value": "DSL",
+          "shap_log_odds": -0.3749,
+          "direction": "toward staying"
+        },
+        {
+          "feature": "tenure",
+          "value": 17,
+          "shap_log_odds": 0.3187,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "MonthlyCharges",
+          "value": 45.05,
+          "shap_log_odds": 0.3146,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "avg_monthly_spend",
+          "value": 45.3294,
+          "shap_log_odds": 0.3083,
+          "direction": "toward churn"
+        },
+        {
+          "feature": "num_addon_services",
+          "value": 0,
+          "shap_log_odds": -0.308,
+          "direction": "toward staying"
+        }
+      ]
+    }
+  ],
+  "figures": [
+    "shap_feature_importance.png",
+    "shap_level_effects.png",
+    "shap_beeswarm.png",
+    "shap_dependence_tenure.png",
+    "shap_waterfall_highest_risk.png"
+  ]
+}
