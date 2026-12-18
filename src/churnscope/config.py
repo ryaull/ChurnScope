@@ -56,3 +56,44 @@ CATEGORICAL_FEATURES = [
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
 RANDOM_STATE = 42
+
+
+# ---------------------------------------------------------------------------
+# Allowed categorical levels.
+#
+# Day 5 needs these to validate serving requests at the edge: the training
+# preprocessor uses OneHotEncoder(handle_unknown="ignore"), which turns an
+# unrecognised level into an all-zero block rather than an error. That is the
+# right behaviour for a model that must not crash, but it is the wrong
+# behaviour for an API — a typo in "Fiber optic" would otherwise be answered
+# with a confident-looking probability computed from a silently dropped
+# feature. The encoder stays the safety net; this is the contract.
+#
+# Levels are the published values of the IBM Telco dataset. `tests/test_data.py`
+# checks the tracked fixture against them, so a drift in the upstream file
+# fails the suite instead of reaching serving.
+# ---------------------------------------------------------------------------
+YES_NO = ["Yes", "No"]
+
+CATEGORICAL_LEVELS: dict[str, list[str]] = {
+    "gender": ["Female", "Male"],
+    "Partner": YES_NO,
+    "Dependents": YES_NO,
+    "PhoneService": YES_NO,
+    "MultipleLines": ["Yes", "No", "No phone service"],
+    "InternetService": ["DSL", "Fiber optic", "No"],
+    "OnlineSecurity": ["Yes", "No", "No internet service"],
+    "OnlineBackup": ["Yes", "No", "No internet service"],
+    "DeviceProtection": ["Yes", "No", "No internet service"],
+    "TechSupport": ["Yes", "No", "No internet service"],
+    "StreamingTV": ["Yes", "No", "No internet service"],
+    "StreamingMovies": ["Yes", "No", "No internet service"],
+    "Contract": ["Month-to-month", "One year", "Two year"],
+    "PaperlessBilling": YES_NO,
+    "PaymentMethod": [
+        "Electronic check",
+        "Mailed check",
+        "Bank transfer (automatic)",
+        "Credit card (automatic)",
+    ],
+}

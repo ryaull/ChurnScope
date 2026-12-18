@@ -10,14 +10,15 @@ Built on the [IBM Telco Customer Churn][telco] dataset: 7,043 customers,
 
 ## Status
 
-Day 4 of 7. Data, features, a trained and evaluated model, and a full
-explainability layer are in place; serving and the dashboard follow.
+Day 5 of 7. Data, features, a trained and evaluated model, an
+explainability layer and a serving API are in place; the dashboard and
+packaging follow.
 
 - [x] **Day 1** — Repo scaffold, dataset acquisition and cleaning, tests, CI
 - [x] **Day 2** — EDA ([`reports/EDA.md`](reports/EDA.md)) and feature engineering
 - [x] **Day 3** — Model training and comparison ([`reports/MODELS.md`](reports/MODELS.md))
 - [x] **Day 4** — SHAP explainability ([`reports/EXPLAINABILITY.md`](reports/EXPLAINABILITY.md))
-- [ ] **Day 5** — FastAPI `/predict` endpoint with integration tests
+- [x] **Day 5** — FastAPI serving layer with integration tests
 - [ ] **Day 6** — Streamlit dashboard, Dockerfile, expanded CI
 - [ ] **Day 7** — Final README with results, `RETROSPECTIVE.md`, v1.0.0 release
 
@@ -88,6 +89,8 @@ python -m churnscope.report        # render reports/MODELS.md from that JSON
 python -m churnscope.explain       # SHAP -> reports/shap_summary.json + figures
 python -m churnscope.explain_report  # render reports/EXPLAINABILITY.md from that JSON
 pytest -q
+
+uvicorn churnscope.api:app --reload   # serve it: http://127.0.0.1:8000/docs
 ```
 
 The suite is fully offline — `pytest -q` passes without ever fetching the
@@ -105,6 +108,9 @@ src/churnscope/
   report.py      renders reports/MODELS.md from reports/metrics.json
   explain.py     SHAP values, level/redundancy analysis, price-sign check
   explain_report.py  renders reports/EXPLAINABILITY.md from shap_summary.json
+  serving.py     model loading + the record -> feature-frame path (no HTTP)
+  schemas.py     pydantic request/response contract
+  api.py         FastAPI app
 data/raw/        downloaded CSV (git-ignored)
 data/processed/  cleaned CSV (git-ignored)
 tests/           offline tests + a 30-row fixture from the real data
@@ -251,6 +257,80 @@ and the yardstick for calling anything else small.
 
 These are the model's reasons, not causes. Nothing here supports a claim that
 changing a customer's plan would change their behaviour.
+
+## Serving
+
+```bash
+python -m churnscope.train              # writes models/churn_model.joblib
+uvicorn churnscope.api:app --reload     # interactive docs at /docs
+```
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | Liveness — 200 even with no model loaded |
+| `GET` | `/ready` | Readiness — 200 only when a request can be scored |
+| `GET` | `/model` | What is served, and its holdout performance |
+| `POST` | `/predict` | Score one customer |
+| `POST` | `/predict/batch` | Score up to 1,000 customers in one call |
+
+```console
+$ curl -s localhost:8000/predict -H 'Content-Type: application/json' -d '{
+    "customer": {"customerID":"SMOKE-HIGH","gender":"Male","SeniorCitizen":1,
+      "Partner":"No","Dependents":"No","tenure":2,"PhoneService":"Yes",
+      "MultipleLines":"No","InternetService":"Fiber optic","OnlineSecurity":"No",
+      "OnlineBackup":"No","DeviceProtection":"No","TechSupport":"No",
+      "StreamingTV":"Yes","StreamingMovies":"Yes","Contract":"Month-to-month",
+      "PaperlessBilling":"Yes","PaymentMethod":"Electronic check",
+      "MonthlyCharges":94.4,"TotalCharges":188.8}}'
+
+{"prediction":{"customer_id":"SMOKE-HIGH","churn_probability":0.94022,
+  "threshold":0.59,"will_churn":true,"risk_band":"critical"},
+ "model_name":"logistic_regression","model_trained_at":"..."}
+```
+
+A two-month month-to-month fiber customer on electronic check scores 0.940;
+a 68-month two-year DSL customer on bank transfer scores 0.022. Both are the
+model applied to a made-up profile, not measured outcomes — what the
+predictions are *worth* is the holdout table above.
+
+### Four decisions worth stating
+
+**The feature path is shared, not reimplemented.** `serving.to_feature_frame`
+runs the same `features.add_engineered_features` the training run used, and a
+test pushes the tracked fixture down both paths and asserts the two engineered
+frames are identical — columns, values and dtypes. Train/serve skew is the
+failure that leaves every route test green while every probability is quietly
+wrong, so it gets a test that can actually catch it rather than a convention.
+
+**Categorical levels are a closed contract.** Every categorical field is a
+`Literal` built from `config.CATEGORICAL_LEVELS`, so `"Fiber Optic"` is a 422
+naming the field. The training preprocessor uses
+`OneHotEncoder(handle_unknown="ignore")`, which would otherwise answer that
+typo with a confident probability computed from a silently zeroed feature.
+The encoder is the net that stops the model crashing; the schema is the
+contract. `extra="forbid"` rejects unknown fields for the same reason.
+
+**A missing `TotalCharges` is accepted only at `tenure == 0`.** This is a
+deliberate divergence from `data.clean`, which fills blanks with 0.0 and only
+warns otherwise. That leniency is right for training — dropping rows would
+bias the sample — and wrong for serving, where a missing total on a tenured
+customer would be answered with a fabricated `avg_monthly_spend`.
+
+**Every prediction carries the threshold that produced it.** The operating
+cut is 0.59, chosen on out-of-fold predictions, not 0.5. A consumer that
+assumed 0.5 would be using a threshold that was never evaluated, so the
+threshold travels in the artifact, is echoed in every response, and can be
+overridden per call when a retention team wants reach over precision.
+
+Liveness and readiness are separate because the model artifact is a build
+output and is git-ignored: "no model" is the normal state of a fresh clone,
+not a crash. A missing model is a 503 whose body carries the command that
+fixes it, and the app still starts and explains itself rather than refusing
+to boot — an API that cannot start cannot tell you why.
+
+Risk bands (`low` / `medium` / `high` / `critical`) are anchored to the
+operating threshold rather than to round numbers, so they move with the model
+if a retrain picks a different cut. They are presentation, not calibration.
 
 ## Development
 

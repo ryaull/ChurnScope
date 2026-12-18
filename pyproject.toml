@@ -27,12 +27,23 @@ dependencies = [
   # Day 4 explainability. Same rule as xgboost: declared here, not in the CI
   # workflow, so `pip install -e ".[dev]"` is enough everywhere.
   "shap>=0.44",
+  # Day 5 serving. churnscope.api / churnscope.schemas import these, so they
+  # are runtime deps of the package — same rule again, never the CI workflow.
+  # uvicorn is the ASGI server the app is documented to run under; it is not
+  # imported by the package, but `uvicorn churnscope.api:app` is the published
+  # entry point and shipping the app without a way to run it is a trap.
+  "fastapi>=0.110",
+  "pydantic>=2.6",
+  "uvicorn[standard]>=0.27",
 ]
 
 [project.optional-dependencies]
 dev = [
   "pytest>=8.0",
   "ruff>=0.4",
+  # Required by fastapi.testclient.TestClient, which the day 5 integration
+  # tests drive the real app through.
+  "httpx>=0.27",
 ]
 
 [tool.setuptools.packages.find]
