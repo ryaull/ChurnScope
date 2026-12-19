@@ -35,6 +35,12 @@ dependencies = [
   "fastapi>=0.110",
   "pydantic>=2.6",
   "uvicorn[standard]>=0.27",
+  # Day 6 dashboard. churnscope.dashboard imports both, so they are runtime
+  # deps of the package — same rule again, never the CI workflow. altair is
+  # already a streamlit dependency, but the dashboard builds chart specs with
+  # it directly, so it is declared rather than relied on transitively.
+  "streamlit>=1.33",
+  "altair>=5.0",
 ]
 
 [project.optional-dependencies]

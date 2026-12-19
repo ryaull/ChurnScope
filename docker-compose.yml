@@ -1,0 +1,54 @@
+# Two services from one image: the scoring API and the dashboard.
+#
+#   docker compose run --rm train   # fetch the data and train (writes ./models)
+#   docker compose up api dashboard # http://localhost:8000/docs, :8501
+#
+# data/, models/ and reports/ are bind-mounted rather than copied so that a
+# model trained by the `train` service is immediately visible to the other
+# two, and so that a retrain does not mean a rebuild.
+
+x-churnscope: &churnscope
+  image: churnscope:local
+  build:
+    context: .
+  volumes:
+    - ./data:/app/data
+    - ./models:/app/models
+    - ./reports:/app/reports
+
+services:
+  api:
+    <<: *churnscope
+    container_name: churnscope-api
+    ports:
+      - "8000:8000"
+    # Default command from the Dockerfile: uvicorn churnscope.api:app.
+
+  dashboard:
+    <<: *churnscope
+    container_name: churnscope-dashboard
+    ports:
+      - "8501:8501"
+    command:
+      - streamlit
+      - run
+      - src/churnscope/dashboard.py
+      - --server.port=8501
+      - --server.address=0.0.0.0
+      - --server.headless=true
+      - --browser.gatherUsageStats=false
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  # One-shot: fetch the dataset and train into the mounted models/ directory.
+  # Under a profile so `docker compose up` does not run it every time.
+  train:
+    <<: *churnscope
+    container_name: churnscope-train
+    profiles: ["tools"]
+    command: >
+      sh -c "python -m churnscope.data fetch && python -m churnscope.train"

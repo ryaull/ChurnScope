@@ -35,3 +35,50 @@ jobs:
 
       - name: Test
         run: pytest -q
+
+  # The container is part of the deliverable, so it is built and actually run
+  # here. A Dockerfile that builds but whose entry points do not come up is a
+  # broken deliverable that a build-only check would pass.
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t churnscope:ci .
+
+      - name: API comes up and reports honestly with no model
+        run: |
+          set -euo pipefail
+          docker run -d --name churnscope-ci -p 8000:8000 churnscope:ci
+          up=0
+          for _ in $(seq 1 45); do
+            if curl -fsS http://localhost:8000/health > /dev/null; then up=1; break; fi
+            sleep 2
+          done
+          if [ "$up" != "1" ]; then docker logs churnscope-ci; exit 1; fi
+          curl -fsS http://localhost:8000/health
+          # No artifact is baked into the image, so readiness must fail loudly
+          # rather than the app pretending it can score.
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/ready)
+          echo "/ready -> $code"
+          [ "$code" = "503" ]
+          docker rm -f churnscope-ci
+
+      - name: Dashboard entry point comes up
+        run: |
+          set -euo pipefail
+          docker run -d --name churnscope-dash-ci -p 8501:8501 churnscope:ci \
+            streamlit run src/churnscope/dashboard.py \
+            --server.port=8501 --server.address=0.0.0.0 \
+            --server.headless=true --browser.gatherUsageStats=false
+          up=0
+          for _ in $(seq 1 45); do
+            if curl -fsS http://localhost:8501/_stcore/health > /dev/null; then up=1; break; fi
+            sleep 2
+          done
+          if [ "$up" != "1" ]; then docker logs churnscope-dash-ci; exit 1; fi
+          docker rm -f churnscope-dash-ci
+
+      - name: Compose file is valid
+        run: docker compose config --quiet

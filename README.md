@@ -10,16 +10,16 @@ Built on the [IBM Telco Customer Churn][telco] dataset: 7,043 customers,
 
 ## Status
 
-Day 5 of 7. Data, features, a trained and evaluated model, an
-explainability layer and a serving API are in place; the dashboard and
-packaging follow.
+Day 6 of 7. Data, features, a trained and evaluated model, an
+explainability layer, a serving API, a dashboard and containers are in
+place; final polish and the release follow.
 
 - [x] **Day 1** — Repo scaffold, dataset acquisition and cleaning, tests, CI
 - [x] **Day 2** — EDA ([`reports/EDA.md`](reports/EDA.md)) and feature engineering
 - [x] **Day 3** — Model training and comparison ([`reports/MODELS.md`](reports/MODELS.md))
 - [x] **Day 4** — SHAP explainability ([`reports/EXPLAINABILITY.md`](reports/EXPLAINABILITY.md))
 - [x] **Day 5** — FastAPI serving layer with integration tests
-- [ ] **Day 6** — Streamlit dashboard, Dockerfile, expanded CI
+- [x] **Day 6** — Streamlit dashboard, Docker, container checks in CI
 - [ ] **Day 7** — Final README with results, `RETROSPECTIVE.md`, v1.0.0 release
 
 ## Results
@@ -91,6 +91,14 @@ python -m churnscope.explain_report  # render reports/EXPLAINABILITY.md from tha
 pytest -q
 
 uvicorn churnscope.api:app --reload   # serve it: http://127.0.0.1:8000/docs
+streamlit run src/churnscope/dashboard.py   # explore it: http://localhost:8501
+```
+
+Or in containers, which need neither a local Python nor a local model:
+
+```bash
+docker compose run --rm train    # fetch the data and train into ./models
+docker compose up api dashboard  # :8000/docs and :8501
 ```
 
 The suite is fully offline — `pytest -q` passes without ever fetching the
@@ -111,9 +119,12 @@ src/churnscope/
   serving.py     model loading + the record -> feature-frame path (no HTTP)
   schemas.py     pydantic request/response contract
   api.py         FastAPI app
+  explain_live.py  serving-time SHAP: drivers for one hand-entered customer
+  dashboard.py   Streamlit app (layout and chart specs only)
 data/raw/        downloaded CSV (git-ignored)
 data/processed/  cleaned CSV (git-ignored)
 tests/           offline tests + a 30-row fixture from the real data
+docs/screenshots/  dashboard screenshots used in this README
 reports/         EDA.md, MODELS.md, EXPLAINABILITY.md, *.json, figures/
 models/          serialized models (git-ignored — `churnscope.train` rebuilds them)
 ```
@@ -332,13 +343,132 @@ Risk bands (`low` / `medium` / `high` / `critical`) are anchored to the
 operating threshold rather than to round numbers, so they move with the model
 if a retrain picks a different cut. They are presentation, not calibration.
 
+## Dashboard
+
+```bash
+streamlit run src/churnscope/dashboard.py
+```
+
+![Scoring a customer](docs/screenshots/dashboard-score.png)
+
+Three tabs: score a hand-entered customer and see what moved the
+prediction, break the whole dataset down by cohort, and read the generated
+reports. The app imports `churnscope.serving` directly instead of calling
+the API over HTTP — a dashboard that needs a second process running first
+is fragile for no gain, and the feature path is the same either way, since
+both go through `serving.to_feature_frame()`. A probability shown here is
+the probability `/predict` returns for the same customer, and a test
+asserts exactly that.
+
+Everything that computes anything lives in `churnscope.explain_live`; the
+dashboard module is layout and two chart specifications. That is what makes
+the numbers testable — a Streamlit script cannot be asserted on without a
+browser, but the frame behind a chart can.
+
+### Explaining one customer, not a population
+
+`churnscope.explain` (day 4) refits the model and explains the whole
+holdout. That is the wrong shape for a dashboard, which has one customer,
+no label for them, and no appetite for refitting anything.
+`explain_live.score_and_explain()` explains records against a background
+population drawn from the dataset, reusing day 4's SHAP machinery rather
+than reimplementing it.
+
+Two things it refuses to fudge:
+
+- **The background is named.** SHAP measures contributions against a
+  reference population. The real dataset is git-ignored, so a fresh clone
+  has none — and falling back silently to synthetic customers would produce
+  confident attributions measured against invented people. The fallback
+  happens, but the sidebar says so, in red. An explicitly supplied path that
+  does not exist is an error rather than a reason to fall back.
+- **Redundant columns are summed before being ranked.** The feature set is
+  deliberately redundant (`is_fiber` restates part of `InternetService`),
+  and SHAP's symmetry axiom splits a shared signal evenly between the
+  columns carrying it — day 4 measured that split to five decimal places.
+  So the dashboard folds contributions onto *drivers* before ranking them.
+  Listing `is_fiber` and `InternetService` as two middling bars would be one
+  large driver shown cut in half.
+
+The caption under each chart reports the reconstruction error for that
+request: base value plus the summed contributions against the model's own
+logit. It is ~1e-16. A waterfall whose bars do not sum to the prediction
+beside them is the easiest wrong thing to ship, so the number is recomputed
+per request rather than taken on trust from the day-4 report.
+
+### What the cohort view turned up: the scores are not calibrated
+
+![Cohorts](docs/screenshots/dashboard-cohorts.png)
+
+Showing mean predicted probability next to the observed rate made an
+unflattering fact obvious. The model over-predicts churn everywhere:
+
+| Contract | customers | mean predicted | actual |
+|---|---:|---:|---:|
+| Month-to-month | 3,875 | 0.627 | 0.427 |
+| One year | 1,473 | 0.239 | 0.113 |
+| Two year | 1,695 | 0.073 | 0.028 |
+
+Overall the mean prediction is 0.413 against a 0.265 base rate, and the gap
+holds in all ten predicted deciles. (Those figures score all 7,043
+customers, most of which the model trained on, so they are an illustration
+of the direction rather than a holdout estimate of the size — but the cause
+below is structural, not a quirk of the sample.) This is not a bug; it is
+`class_weight="balanced"`, which both sklearn candidates are fit with
+(day 3 chose it to stop the models predicting "stays" for everyone). It
+reweights the 26.5% base rate to an even one, which inflates the absolute
+level while leaving the *ranking* untouched — and ranking is what ROC-AUC
+measures, and the scale the 0.59 operating threshold was chosen on.
+
+So a ChurnScope score is a risk score, not a probability of churn. The
+dashboard says so where the numbers are shown. Calibrating it (Platt
+scaling or isotonic regression on the holdout) is a real piece of work, so
+it is written down as the clearest next step rather than quietly bolted on
+at the end of a dashboard day.
+
+The tab also runs day 4's `price_paradox_check()`, which reads the labels
+only and never consults the model, against whatever is loaded: churn climbs
+with the bill overall but reverses inside every internet tier.
+
+## Containers
+
+```bash
+docker compose run --rm train    # python -m churnscope.data fetch && .train
+docker compose up api dashboard
+```
+
+One image, two entry points — building separate images for the API and the
+dashboard would be two chances for them to disagree about what is
+installed. `data/`, `models/` and `reports/` are bind-mounted rather than
+baked in, so a retrain is not a rebuild and the model a `train` run produces
+is immediately visible to the other two services.
+
+The image installs the package with `pip install -e .`, which is
+load-bearing rather than lazy: `churnscope.config` resolves every project
+path relative to `config.py`, so a copy under `site-packages` would look for
+`data/`, `models/` and `reports/` next to the Python installation.
+
+The container runs as a non-root user (uid 10001). If your bind-mounted
+`models/` is not writable by it, run the one-shot training as root
+(`docker compose run --rm --user root train`) or chown the directory.
+
+CI builds the image on every push and then *runs* it: it waits for
+`/health`, checks that `/ready` answers 503 when no artifact is mounted —
+the app must say it cannot score rather than pretend it can — starts the
+dashboard entry point and waits for its health endpoint, and validates the
+compose file. A Dockerfile that builds but whose entry points do not come up
+is a broken deliverable that a build-only check would pass.
+
 ## Development
 
 ```bash
 ruff check src tests && ruff format --check src tests && pytest -q
 ```
 
-CI runs the same three commands on Python 3.11 and 3.12.
+CI runs the same three commands on Python 3.11 and 3.12, then builds and
+exercises the container image in a separate job.
+
+298 tests, all offline.
 
 ## License
 
